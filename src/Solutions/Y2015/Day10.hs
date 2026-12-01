@@ -2,12 +2,13 @@ module Solutions.Y2015.Day10 (solution1, solution2) where
 
 -- https://adventofcode.com/2015/day/10
 
-import Advent (Parser, Solution, applyN)
 import Control.Applicative.Combinators.NonEmpty qualified as NE
 import Data.Char (digitToInt)
 import Data.List.NonEmpty qualified as NE
 import Text.Megaparsec (parse)
 import Text.Megaparsec.Char (digitChar)
+
+import Advent (Parser, Solution, applyN)
 
 parser :: Parser (NonEmpty Int)
 parser = fmap digitToInt <$> NE.some digitChar

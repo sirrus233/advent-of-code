@@ -2,13 +2,14 @@ module Solutions.Y2015.Day12 (solution1, solution2) where
 
 -- https://adventofcode.com/2015/day/12
 
-import Advent (Solution)
 import Data.Aeson (Value (..), decode)
 import Data.Aeson.KeyMap (KeyMap, elems)
 import Data.Maybe (fromJust)
 import Data.Scientific (floatingOrInteger)
 import Data.Vector qualified as V
 import Text.Megaparsec (parse, takeRest)
+
+import Advent (Solution)
 
 type ObjectReducer = KeyMap Value -> Int
 

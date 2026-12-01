@@ -2,13 +2,14 @@ module Solutions.Y2019.Day02 (solution1, solution2) where
 
 -- https://adventofcode.com/2019/day/2
 
-import Advent (Parser, Solution)
 import Control.Applicative.Combinators.NonEmpty qualified as NE
 import Data.List.NonEmpty qualified as NE
 import Data.Maybe (fromJust)
 import Text.Megaparsec (parse)
 import Text.Megaparsec.Char (char)
 import Text.Megaparsec.Char.Lexer qualified as L
+
+import Advent (Parser, Solution)
 
 type Program = NonEmpty Int
 
@@ -27,20 +28,20 @@ initialize _ _ p = p
 
 execProgram :: Program -> Program
 execProgram = go 0
-  where
-    go :: Address -> Program -> Program
-    go instr p = case NE.drop instr p of
-      (99 : _) -> p
-      (1 : a : b : out : _) -> go (instr + 4) (writeMem out (readMem a + readMem b))
-      (2 : a : b : out : _) -> go (instr + 4) (writeMem out (readMem a * readMem b))
-      _ -> p
-      where
-        readMem :: Address -> Int
-        readMem = (NE.!!) p
-        writeMem :: Address -> Int -> Program
-        writeMem addr a = case NE.splitAt addr p of
-          (_, []) -> p
-          (pre, _ : post) -> NE.prependList pre (a :| post)
+ where
+  go :: Address -> Program -> Program
+  go instr p = case NE.drop instr p of
+    (99 : _) -> p
+    (1 : a : b : out : _) -> go (instr + 4) (writeMem out (readMem a + readMem b))
+    (2 : a : b : out : _) -> go (instr + 4) (writeMem out (readMem a * readMem b))
+    _ -> p
+   where
+    readMem :: Address -> Int
+    readMem = (NE.!!) p
+    writeMem :: Address -> Int -> Program
+    writeMem addr a = case NE.splitAt addr p of
+      (_, []) -> p
+      (pre, _ : post) -> NE.prependList pre (a :| post)
 
 execAll :: Program -> NonEmpty Program
 execAll p = [execProgram . initialize a b $ p | a <- [0 .. 99], b <- [0 .. 99]]

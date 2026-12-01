@@ -2,12 +2,13 @@ module Solutions.Y2024.Day04 (solution1, solution2) where
 
 -- https://adventofcode.com/2024/day/4
 
-import Advent (Parser, Solution)
 import Data.Foldable (maximum)
 import Data.HashMap.Strict (lookup)
 import Data.HashMap.Strict qualified as Map
 import Text.Megaparsec (anySingle, manyTill, parse)
 import Text.Megaparsec.Char (char)
+
+import Advent (Parser, Solution)
 
 type Point = (Int, Int)
 
@@ -17,9 +18,9 @@ data Direction = DUp | DDown | DLeft | DRight | DUpLeft | DUpRight | DDownLeft |
 
 parser :: Parser WordSearch
 parser = toGrid <$> many (manyTill anySingle (char '\n'))
-  where
-    toGrid :: [[Char]] -> WordSearch
-    toGrid cs = fromList $ zip [0 ..] (zip [0 ..] <$> cs) >>= uncurry (\y -> map (\(x, c) -> ((x, y), c)))
+ where
+  toGrid :: [[Char]] -> WordSearch
+  toGrid cs = fromList $ zip [0 ..] (zip [0 ..] <$> cs) >>= uncurry (\y -> map (\(x, c) -> ((x, y), c)))
 
 nextPoint :: Direction -> Point -> Point
 nextPoint DUp (x, y) = (x, y - 1)
@@ -42,30 +43,30 @@ searchXmas ws point = case lookup point ws of
   Nothing -> 0
   Just c | c == 'X' -> sum . map (go point 'X') $ [DUp, DDown, DLeft, DRight, DUpLeft, DUpRight, DDownLeft, DDownRight]
   _ -> 0
-  where
-    go _ 'S' _ = 1
-    go p c d = case lookup p' ws of
-      Nothing -> 0
-      Just c' | c' == nextChar c -> go p' c' d
-      _ -> 0
-      where
-        p' = nextPoint d p
+ where
+  go _ 'S' _ = 1
+  go p c d = case lookup p' ws of
+    Nothing -> 0
+    Just c' | c' == nextChar c -> go p' c' d
+    _ -> 0
+   where
+    p' = nextPoint d p
 
 searchMasX :: WordSearch -> Point -> Int
 searchMasX ws point = case lookup point ws of
   Nothing -> 0
   Just c | c == 'A' && isMas diag1 && isMas diag2 -> 1
   _ -> 0
-  where
-    diag1 = (lookup (nextPoint DUpLeft point) ws, lookup (nextPoint DDownRight point) ws)
-    diag2 = (lookup (nextPoint DDownLeft point) ws, lookup (nextPoint DUpRight point) ws)
-    isMas pair = (pair == (Just 'M', Just 'S')) || (pair == (Just 'S', Just 'M'))
+ where
+  diag1 = (lookup (nextPoint DUpLeft point) ws, lookup (nextPoint DDownRight point) ws)
+  diag2 = (lookup (nextPoint DDownLeft point) ws, lookup (nextPoint DUpRight point) ws)
+  isMas pair = (pair == (Just 'M', Just 'S')) || (pair == (Just 'S', Just 'M'))
 
 countWords :: (WordSearch -> Point -> Int) -> WordSearch -> Int
 countWords f ws = sum . map (f ws) $ allPoints
-  where
-    (maxX, maxY) = maximum $ Map.keys ws
-    allPoints = [(x, y) | x <- [0 .. maxX], y <- [0 .. maxY]]
+ where
+  (maxX, maxY) = maximum $ Map.keys ws
+  allPoints = [(x, y) | x <- [0 .. maxX], y <- [0 .. maxY]]
 
 solution1 :: Solution Int
 solution1 input = countWords searchXmas <$> parse parser "" input
