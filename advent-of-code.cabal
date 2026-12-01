@@ -76,8 +76,9 @@ library
     Solutions.Y2025.Day05
     Solutions.Y2025.Day06
     Solutions.Y2025.Day07
-
     Solutions.Y2025.Day08
+    Solutions.Y2025.Day09
+
   hs-source-dirs: src
 
 executable advent-of-code
