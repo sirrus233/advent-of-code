@@ -32,8 +32,8 @@ common common-dependencies
 
   mixins:
     base hiding (Prelude),
-    relude (Relude as Prelude),
     relude,
+    relude (Relude as Prelude),
 
 common common-extensions
   default-extensions:
@@ -78,8 +78,8 @@ library
     Solutions.Y2025.Day07
     Solutions.Y2025.Day08
     Solutions.Y2025.Day09
-
     Solutions.Y2026.Day01
+
   hs-source-dirs: src
 
 executable advent-of-code

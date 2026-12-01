@@ -1,10 +1,11 @@
 module Main (main) where
 
-import Advent (AnySolution (..), Solution, SolutionId, readInput)
 import Data.HashMap.Strict qualified as Map
 import Data.Typeable (cast)
-import Solutions.All (solutions)
 import Test.Hspec (Expectation, describe, expectationFailure, hspec, it, parallel, shouldBe)
+
+import Advent (AnySolution (..), Solution, SolutionId, readInput)
+import Solutions.All (solutions)
 
 test :: (Typeable a, Eq a, Show a) => SolutionId -> a -> Expectation
 test solutionId expected = do
@@ -93,4 +94,7 @@ main = hspec . parallel $ do
     it "Day 08.1" $ do testN (2025, 08, 1) 135169
     it "Day 08.2" $ do testL (2025, 08, 2) 302133440
     it "Day 09.1" $ do testL (2025, 09, 1) 4744899849
-    it "Day 09.2" $ do testL (2025, 09, 2) 0
+    it "Day 09.2" $ do testL (2025, 09, 2) 10
+  describe "Year 2026" $ do
+    it "Day 01.1" $ do testN (2026, 01, 1) 43117448
+    it "Day 01.2" $ do testN (2026, 01, 2) 9623400
