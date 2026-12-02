@@ -11,7 +11,7 @@ import Advent (Parser, Solution)
 data Color = Red | Orange | Yellow | Green | Blue | Violet deriving (Eq, Enum)
 
 parser :: Parser (NonEmpty Color)
-parser = NE.some1 (letterChar >>= color)
+parser = NE.some1 $ letterChar >>= color
  where
   color = \case
     'r' -> pure Red
