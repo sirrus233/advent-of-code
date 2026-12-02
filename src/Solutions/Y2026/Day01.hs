@@ -12,8 +12,8 @@ import Advent (Parser, Solution, lexeme)
 parser :: Parser (NonEmpty Int)
 parser = NE.some1 $ lexeme decimal
 
-incrCount :: HashMap Int Int -> Int -> HashMap Int Int
-incrCount m k = Map.insert k (Map.lookupDefault 0 k m + 1) m
+countIds :: NonEmpty Int -> HashMap Int Int
+countIds = foldl' (\m a -> Map.insertWith (+) a 1 m) Map.empty
 
 topN :: Int -> HashMap Int Int -> [Int]
 topN n = take n . map fst . sortWith (Down . snd) . Map.toList
@@ -22,7 +22,7 @@ bottomN :: Int -> HashMap Int Int -> [Int]
 bottomN n = take n . map fst . sortWith snd . Map.toList
 
 solution1 :: Solution Int
-solution1 input = product . topN 3 . foldl' incrCount Map.empty <$> parse parser "" input
+solution1 input = product . topN 3 . countIds <$> parse parser "" input
 
 solution2 :: Solution Int
-solution2 input = product . bottomN 3 . foldl' incrCount Map.empty <$> parse parser "" input
+solution2 input = product . bottomN 3 . countIds <$> parse parser "" input
