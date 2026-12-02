@@ -31,7 +31,7 @@ runRobot :: NonEmpty Color -> Int
 runRobot = fst . foldl' (\(d, c0) c1 -> (d + distance c0 c1, c1)) (0, Red)
 
 optimizeRobot :: NonEmpty Color -> NonEmpty Color
-optimizeRobot = NE.sortWith (Down . fromEnum')
+optimizeRobot = NE.sortWith $ Down . fromEnum'
  where
   fromEnum' Red = 6
   fromEnum' c = fromEnum c
