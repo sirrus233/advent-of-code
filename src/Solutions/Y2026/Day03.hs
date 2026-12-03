@@ -23,23 +23,18 @@ maxWidth = fst . maximum
 maxHeight :: [Point] -> Int
 maxHeight = maxWidth . map swap
 
-square :: Point -> Int -> [Point]
-square (x1, y1) x2 = [(x1, y1), (x2, y1), (x1, y1 + sideLen), (x2, y1 + sideLen)]
+square :: Point -> Point -> [Point]
+square (x1, y1) (x2, y2) = [(x1, y1), (x1 + a, y1 + b), (x1 - b, y1 + a), (x2 - b, y2 + a)]
  where
-  sideLen = x2 - x1
-
-rotSquare :: Point -> Point -> [Point]
-rotSquare (x1, y1) (x2, y2) = [(x1, y1), (x1 + h, y1 + v), (x1 - v, y1 + h), (x2 - v, y2 + h)]
- where
-  h = x2 - x1
-  v = y2 - y1
+  a = x2 - x1
+  b = y2 - y1
 
 checkSquare :: Int -> HashSet Point -> Int -> Point -> Int
-checkSquare w ps n p@(x1, _) = (+ n) . length . filter (all (`Set.member` ps) . square p) $ [x1 + 1 .. w]
+checkSquare w ps n p@(_, y1) = checkSquare' w y1 ps n p
 
 checkSquare' :: Int -> Int -> HashSet Point -> Int -> Point -> Int
 checkSquare' w h ps n p@(x1, y1) =
-  (+ n) . length . filter (all (`Set.member` ps) . rotSquare p) $ [(x, y) | x <- [x1 + 1 .. w], y <- [y1 .. h]]
+  (+ n) . length . filter (all (`Set.member` ps) . square p) $ [(x, y) | x <- [x1 + 1 .. w], y <- [y1 .. h]]
 
 solution1 :: Solution Int
 solution1 input = parse parser "" input >>= \ps -> pure . foldl' (checkSquare (maxWidth ps) (fromList ps)) 0 $ ps
