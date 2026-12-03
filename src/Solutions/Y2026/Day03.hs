@@ -26,7 +26,8 @@ square (x1, y1) (x2, y2) = [(x1 - b, y1 + a), (x2 - b, y2 + a)]
 
 checkSquare :: CheckMode -> HashSet Point -> Int -> Point -> Int
 checkSquare mode ps n p@(x1, y1) =
-  (+ n) . length . filter (all (`Set.member` ps) . square p) $ [(x2, y2) | (x2, y2) <- toList ps, x2 > x1, yPred y2]
+  (+ n) . length . filter (all (`Set.member` ps) . square p) $
+    [(x2, y2) | (x2, y2) <- toList ps, x2 > x1, yPred y2]
  where
   yPred = case mode of NoRotation -> (== y1); Rotation -> (>= y1)
 
