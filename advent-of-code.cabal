@@ -22,6 +22,7 @@ common common-dependencies
     base,
     cryptohash-md5,
     directory,
+    extra,
     http-conduit,
     megaparsec,
     optparse-applicative,
