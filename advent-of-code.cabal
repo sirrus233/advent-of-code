@@ -81,6 +81,7 @@ library
     Solutions.Y2026.Day01
     Solutions.Y2026.Day02
     Solutions.Y2026.Day03
+    Solutions.Y2026.Day04
 
   hs-source-dirs: src
 
