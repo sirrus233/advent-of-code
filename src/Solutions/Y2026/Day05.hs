@@ -33,13 +33,16 @@ base8 = read @Int . go ""
     (d, r) -> go (intToDigit r : xs) d
 
 pressButton :: Int -> Button -> Int
-pressButton n = \case
-  Con a -> 10 * n + a
-  Times a -> n * a
-  Div a -> n `div` a
-  Replace a b -> read @Int . toString $ T.replace (show a) (show b) (show n)
-  Oct -> base8 n
-  Bksp -> n `div` 10
+pressButton n =
+  safety . \case
+    Con a -> 10 * n + a
+    Times a -> n * a
+    Div a -> n `div` a
+    Replace a b -> read @Int . toString $ T.replace (show a) (show b) (show n)
+    Oct -> base8 n
+    Bksp -> n `div` 10
+ where
+  safety x = if x < 1000 then x else n
 
 solution1 :: Solution Int
 solution1 input = sum . Set.fromList . map (foldl' pressButton 0) . combos <$> parse parser "" input
