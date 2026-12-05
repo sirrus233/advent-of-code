@@ -12,7 +12,7 @@ import Text.Megaparsec.Char (char, digitChar, string)
 
 import Advent (Parser, Solution, lexeme)
 
-data Button = Con Int | Times Int | Div Int | Replace Int Int | Oct | Bksp deriving (Eq, Show)
+data Button = Con Int | Times Int | Div Int | Replace Int Int | Oct | Bksp
 
 parser :: Parser [Button]
 parser = some $ lexeme (char '[' *> pButton <* char ']')
@@ -42,7 +42,13 @@ pressButton n =
     Oct -> base8 n
     Bksp -> n `div` 10
  where
-  safety x = if x < 1000 then x else n
+  safety x = if x < 10000 then x else n
+
+pressManyButtons :: [Button] -> Int
+pressManyButtons buttons = sum $ go Set.empty 0
+ where
+  go memo n | n `Set.member` memo = memo
+  go memo n = foldl' (\m -> go m . pressButton n) (Set.insert n memo) buttons
 
 solution1 :: Solution Int
 solution1 input = sum . Set.fromList . map (foldl' pressButton 0) . combos <$> parse parser "" input
@@ -51,4 +57,4 @@ solution1 input = sum . Set.fromList . map (foldl' pressButton 0) . combos <$> p
   combos buttons = [[a, b, c] | a <- buttons, b <- buttons, c <- buttons]
 
 solution2 :: Solution Int
-solution2 input = 0 <$ parse parser "" input
+solution2 input = pressManyButtons <$> parse parser "" input
