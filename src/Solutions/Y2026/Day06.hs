@@ -33,15 +33,13 @@ stepsToCenter = subtract 1 . floor @Double . sqrt . fromIntegral . length . Map.
 findCenter :: UntangledLights -> Int
 findCenter g = head . NE.fromList . Set.toList . foldl1' Set.intersection . map (go Set.empty Set.empty . one . (,0)) . corners $ g
  where
-  goal = stepsToCenter g
-
   go seen found queue = case nonEmpty queue of
     Nothing -> found
     Just ((current, step) :| next) -> go seen' found' queue'
      where
       neighbors = filter (not . (`Set.member` seen)) . Map.lookupDefault [] current $ g
       seen' = Set.unions [seen, one current, Set.fromList neighbors]
-      found' = if step == goal then Set.insert current found else found
+      found' = if step == stepsToCenter g then Set.insert current found else found
       queue' = (next <>) . map (,step + 1) $ neighbors
 
 solution1 :: Solution Int
