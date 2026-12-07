@@ -55,19 +55,19 @@ findDist g a b = go Set.empty [(a, 0)]
       seen' = Set.unions [seen, one current, Set.fromList neighbors]
       queue' = (next <>) . map (,step + 1) $ neighbors
 
-findCoord :: [(Int, (Int, Int))] -> UntangledLights -> Int -> [(Int, Int)]
-findCoord known g a = [(xa, ya) | xa <- [0 .. 100], ya <- [0 .. 100], predicate (xa, ya)]
+findCoord :: [(Int, (Int, Int))] -> Int -> UntangledLights -> [(Int, Int)]
+findCoord known a g = [(xa, ya) | xa <- [0 .. 100], ya <- [0 .. 100], predicate (xa, ya)]
  where
   predicate =
     foldl' (\p (n, (x, y)) -> liftA2 (&&) p (\(xa, ya) -> findDist g n a == abs (xa - x) + abs (ya - y))) (const True) known
 
 searchCoord :: [(Int, (Int, Int))] -> Int -> UntangledLights -> (Int, Int)
 searchCoord known target g
-  | length known < 4 = case findCoord known g target of
+  | length known < 4 = case findCoord known target g of
       [] -> searchCoord known (target + 1) g
       [coord] -> searchCoord ((target, coord) : known) (target + 1) g
       _ -> searchCoord known (target + 1) g
-  | otherwise = fromJust . viaNonEmpty head . findCoord known g $ 2026
+  | otherwise = fromJust . viaNonEmpty head . findCoord known 2026 $ g
 
 solution1 :: Solution Int
 solution1 input = findCenter . untangle <$> parse parser "" input
