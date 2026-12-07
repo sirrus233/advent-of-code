@@ -6,6 +6,7 @@ import Data.HashMap.Strict qualified as Map
 import Data.HashSet qualified as Set
 import Data.List (foldl1')
 import Data.List.NonEmpty qualified as NE
+import Relude.Unsafe (fromJust)
 import Text.Megaparsec (parse)
 import Text.Megaparsec.Char (char)
 import Text.Megaparsec.Char.Lexer (decimal)
@@ -42,8 +43,38 @@ findCenter g = head . NE.fromList . Set.toList . foldl1' Set.intersection . map 
       found' = if step == stepsToCenter g then Set.insert current found else found
       queue' = (next <>) . map (,step + 1) $ neighbors
 
+findDist :: UntangledLights -> Int -> Int -> Int
+findDist g a b = go Set.empty [(a, 0)]
+ where
+  go seen queue = case nonEmpty queue of
+    Nothing -> 0
+    Just ((current, step) :| _) | current == b -> step
+    Just ((current, step) :| next) -> go seen' queue'
+     where
+      neighbors = filter (not . (`Set.member` seen)) . Map.lookupDefault [] current $ g
+      seen' = Set.unions [seen, one current, Set.fromList neighbors]
+      queue' = (next <>) . map (,step + 1) $ neighbors
+
+findCoord :: [(Int, (Int, Int))] -> UntangledLights -> Int -> [(Int, Int)]
+findCoord known g a = [(xa, ya) | xa <- [0 .. 100], ya <- [0 .. 100], predicate (xa, ya)]
+ where
+  predicate =
+    foldl' (\p (n, (x, y)) -> liftA2 (&&) p (\(xa, ya) -> findDist g n a == abs (xa - x) + abs (ya - y))) (const True) known
+
+searchCoord :: [(Int, (Int, Int))] -> Int -> UntangledLights -> (Int, Int)
+searchCoord known target g
+  | length known < 4 = case findCoord known g target of
+      [] -> searchCoord known (target + 1) g
+      [coord] -> searchCoord ((target, coord) : known) (target + 1) g
+      _ -> searchCoord known (target + 1) g
+  | otherwise = fromJust . viaNonEmpty head . findCoord known g $ 2026
+
 solution1 :: Solution Int
 solution1 input = findCenter . untangle <$> parse parser "" input
 
-solution2 :: Solution Int
-solution2 input = 0 <$ parse parser "" input
+solution2 :: Solution (Int, Int)
+solution2 input = searchCoord [(1, p1), (2, p2), (3, p3)] 4 . untangle <$> parse parser "" input
+ where
+  p1 = (47, 30)
+  p2 = (29, 59)
+  p3 = (56, 35)
