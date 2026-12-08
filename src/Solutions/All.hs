@@ -37,6 +37,7 @@ import Solutions.Y2026.Day03 qualified as Y2026_03
 import Solutions.Y2026.Day04 qualified as Y2026_04
 import Solutions.Y2026.Day05 qualified as Y2026_05
 import Solutions.Y2026.Day06 qualified as Y2026_06
+import Solutions.Y2026.Day07 qualified as Y2026_07
 
 solutions :: HashMap SolutionId AnySolution
 solutions =
@@ -112,4 +113,6 @@ solutions =
   , ((2026, 05, 2), AnySolution Y2026_05.solution2)
   , ((2026, 06, 1), AnySolution Y2026_06.solution1)
   , ((2026, 06, 2), AnySolution Y2026_06.solution2)
+  , ((2026, 07, 1), AnySolution Y2026_07.solution1)
+  , ((2026, 07, 2), AnySolution Y2026_07.solution2)
   ]
