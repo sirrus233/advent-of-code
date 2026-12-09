@@ -112,4 +112,4 @@ main = hspec . parallel $ do
     it "Day 06.1" $ do testN (2026, 06, 1) 538
     it "Day 06.2" $ do testNN (2026, 06, 2) (41, 52)
     it "Day 07.1" $ do testNN (2026, 07, 1) (18515, 12864)
-    it "Day 07.2" $ do testN (2026, 07, 2) 1
+    it "Day 07.2" $ do testNN (2026, 07, 2) (11803, 12166)
