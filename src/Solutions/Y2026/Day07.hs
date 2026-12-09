@@ -34,8 +34,8 @@ parser = some (lexeme pInstr)
 
 type Matrix = Vector (Vector Rational)
 
-gaussElim :: Matrix -> Matrix
-gaussElim initMtx = go 0 0 initMtx
+gaussJordan :: Matrix -> Matrix
+gaussJordan initMtx = go 0 0 initMtx
  where
   m = length initMtx
   n = length (V.head initMtx) - 1
@@ -45,24 +45,20 @@ gaussElim initMtx = go 0 0 initMtx
     | otherwise =
         case find (\i -> mtx ! i ! k /= 0) ([h .. m - 1] :: [Int]) of
           Nothing -> go h (k + 1) mtx
-          Just pRowIdx -> go (h + 1) (k + 1) $ mtx' // zip is (map (scaleRow mtx' h k) is)
+          Just pRowIdx -> go (h + 1) (k + 1) . (// zip is (map (scaleRow mtx' h k) is)) $ mtx''
            where
+            is = filter (/= h) [0 .. m - 1]
             mtx' = mtx // [(h, mtx ! pRowIdx), (pRowIdx, mtx ! h)]
-            is = [h + 1 .. m - 1]
+            pRow = mtx' ! h
+            scaledPivot = V.map (/ pRow ! k) pRow
+            mtx'' = mtx' // [(h, scaledPivot)]
 
+  -- imap or at least indexed instead of zip
   scaleRow mtx h k i = mtx ! i // zip js (map v js)
    where
     f = (mtx ! i ! k) / (mtx ! h ! k)
     js = [k .. n]
     v j = (mtx ! i ! j) - f * (mtx ! h ! j)
-
--- reduce h k mtx
---   | h >= m || k >= n = mtx
---   | otherwise = do
---      mtx ! h
-
--- Divide each row h (including answer column) by its first non-zero value (the pivot)
--- For each column k after the pivot, subtract some scaled version of the next column down to get 0
 
 mergeColinear :: Instructions -> Chain -> Chain
 mergeColinear insts chain
@@ -121,11 +117,9 @@ findCoord known target instr =
 solution1 :: Solution Coord
 solution1 input = fromJust . Map.lookup "SHOVEL" . reduceInstructions "SHOVEL" . fillRelatives <$> parse parser "" input
 
-solution2 :: Solution Matrix
+solution2 :: Solution (Vector Int)
 solution2 input =
-  traceShowWith ((fmap . fmap . fmap) realToFrac) $
-    gaussElim [[2, 1, -1, 8], [-3, -1, 2, -11], [-2, 1, 2, -3]]
-      <$ parse parser "" input
+  pure . V.map (round . V.last) . gaussJordan $ [[2, 1, -1, 8], [-3, -1, 2, -11], [-2, 1, 2, -3]]
 
 -- solution2 :: Solution Coord
 -- solution2 input = fromJust . Map.lookup "X" . reduceInstructions "X" . fillRelatives <$> parse parser "" input
