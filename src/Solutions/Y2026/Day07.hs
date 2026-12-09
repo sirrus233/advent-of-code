@@ -45,20 +45,18 @@ gaussJordan initMtx = go 0 0 initMtx
     | otherwise =
         case find (\i -> mtx ! i ! k /= 0) ([h .. m - 1] :: [Int]) of
           Nothing -> go h (k + 1) mtx
-          Just pRowIdx -> go (h + 1) (k + 1) . (// zip is (map (scaleRow mtx' h k) is)) $ mtx''
+          Just pRowIdx -> go (h + 1) (k + 1) . V.imap scaleRows $ mtx'
            where
-            is = filter (/= h) [0 .. m - 1]
             mtx' = mtx // [(h, mtx ! pRowIdx), (pRowIdx, mtx ! h)]
-            pRow = mtx' ! h
-            scaledPivot = V.map (/ pRow ! k) pRow
-            mtx'' = mtx' // [(h, scaledPivot)]
-
-  -- imap or at least indexed instead of zip
-  scaleRow mtx h k i = mtx ! i // zip js (map v js)
-   where
-    f = (mtx ! i ! k) / (mtx ! h ! k)
-    js = [k .. n]
-    v j = (mtx ! i ! j) - f * (mtx ! h ! j)
+            pivot = mtx' ! h
+            scaleRows i row
+              | i == h = V.map (/ row ! k) row
+              | otherwise = V.imap scale row
+             where
+              f = (row ! k) / (pivot ! k)
+              scale j a
+                | j < k = a
+                | otherwise = a - f * (pivot ! j)
 
 mergeColinear :: Instructions -> Chain -> Chain
 mergeColinear insts chain
