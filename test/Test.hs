@@ -115,3 +115,5 @@ main = hspec . parallel $ do
     it "Day 07.2" $ do testNN (2026, 07, 2) (11803, 12166)
     it "Day 08.1" $ do testS (2026, 08, 1) "sdpbwhcbpghcssbw"
     it "Day 08.2" $ do testS (2026, 08, 2) "dppcsdpghwbsdpgc"
+    it "Day 09.1" $ do testL (2026, 09, 1) 1
+    it "Day 09.2" $ do testL (2026, 09, 2) 1
